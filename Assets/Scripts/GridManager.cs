@@ -8,8 +8,8 @@ public class GridManager : MonoBehaviour
 
     [SerializeField] private int width = 6;
     [SerializeField] private int height = 8;
-    [SerializeField] private Color lightColor = new Color(0.8f, 0.8f, 0.8f);
-    [SerializeField] private Color darkColor = new Color(0.2f, 0.2f, 0.2f);
+    [SerializeField] private Color lightColor = new Color(0.87f, 0.82f, 0.71f);
+    [SerializeField] private Color darkColor = new Color(0.70f, 0.63f, 0.51f);
 
     public GameObject tilePrefab;
     public Transform gridParent;
