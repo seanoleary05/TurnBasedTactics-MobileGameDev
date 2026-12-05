@@ -4,6 +4,8 @@ public class MobileBootstrap : MonoBehaviour
 {
     void Awake()
     {
+
+        Screen.orientation = ScreenOrientation.Portrait; // Lock screen orientation to portrait mode.
         // Android defaults to 30 fps when targetFrameRate is -1.
         Application.targetFrameRate = 60;
 

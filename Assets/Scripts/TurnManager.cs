@@ -34,9 +34,9 @@ public class TurnManager : MonoBehaviour
     private readonly List<Unit> players = new List<Unit>();
     private readonly List<Unit> enemies = new List<Unit>();
 
-    private bool playerTurn;   // false during the enemy turn and after win/lose
+    private bool playerTurn;   
     private bool gameOver;
-    private Unit selected;     // the player unit you tapped, or null
+    private Unit selected;     
     private int turn;
 
     // Reused lists so tapping doesn't create garbage.
@@ -57,7 +57,7 @@ public class TurnManager : MonoBehaviour
         Unit.Died -= OnUnitDied;
     }
 
-    void Start()   // Start, not Awake: GridManager builds the board in its Awake
+    void Start()   
     {
         grid = GridManager.Instance;
 
