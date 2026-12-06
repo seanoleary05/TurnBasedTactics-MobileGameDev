@@ -23,7 +23,8 @@ Owner for every item: Sean O'Leary (solo project).
 | BUG-01 | One-second hitch from runtime font loading | High | Fixed | 9 Nov (profiler) | `f1b07d9` |
 | BUG-02 | Build broken: `Wallet.Instance` removed | Critical | Fixed | 11 Nov | `eaf9e9a` |
 | BUG-03 | Info button disappears on the main menu | High | Fixed | CA2 | CA2 main menu |
-| BUG-04 | Game rotates into landscape | High | Fixed – verify | 5 Dec (CA3 review) | `cf2c286` |
+| BUG-04 | Game rotates into landscape | High | Fixed | 5 Dec (CA3 review) | `cf2c286` (QA T2 pass, `e8dc2938`) |
+| BUG-05 | HUD overlaps the board and swallows taps | High | Open | 6 Dec (QA test T1a screenshot) | |
 | GAP-01 | Three levels on one board layout | Low | Open (reduced) | Scope | 3 levels added |
 | GAP-02 | No audio | Low | Open | Scope | |
 | GAP-03 | No tutorial or onboarding | Medium | Open | Scope | |
@@ -58,7 +59,15 @@ Owner for every item: Sean O'Leary (solo project).
 - **Repro:** v0.6.0. Turn auto-rotate on and turn the phone sideways in the menu or a battle. The game rotates. The APK manifest has `screenOrientation=13` (fullUser).
 - **Cause:** Player Settings → Default Orientation was **Auto Rotation** with all four orientations allowed, while the README said it was locked to portrait.
 - **Resolution:** Set Default Orientation to **Portrait**, and added `Screen.orientation = ScreenOrientation.Portrait` in `MobileBootstrap.Awake()` (`cf2c286`, 5 Dec).
-- **Verify:** `aapt2 dump xmltree --file AndroidManifest.xml <apk> | grep screenOrientation` should show `=1`. Then turn auto-rotate off and run `adb shell settings put system user_rotation 1`; the game should stay in portrait.
+- **Verified:** the final build `e8dc2938` (versionCode 7) has `screenOrientation=1` (QA test T2, 6 Dec).
+
+### BUG-05: HUD overlaps the board and swallows taps
+- **Severity:** High (blocks part of the core loop: some tiles can't be tapped reliably)
+- **Repro:** Final build `e8dc2938`, Galaxy A15. Start a battle. The **Upgrade (100)** button and the coin count sit over tiles in the left column, the thermal overlay text covers the top-left tiles, and the pause panel's **Toggle Rumble** button sits over the right side. A tap on a tile under any of them is expected to be ignored. This follows from the code and the screenshots; it hasn't yet been reproduced by hand on the device. Evidence: `docs/CA3/QA/evidence/T1a-after-10-cycles.png`, `T1b-after.png`.
+- **Cause (likely):** `TurnManager.OnTapped` ignores any tap that `IsOverUI()` finds on a UI element, so a tile covered by a HUD element or a text label with **Raycast Target** on can't be selected. This matches 2 of 3 survey responses: "Difficult to select players" and "Tap input sometimes doesn't work".
+- **Fix (planned):** move the Upgrade button and coin text into the empty band under the board next to End Turn, at least 48 dp; move the thermal overlay into the top band, or remove it from release builds; untick Raycast Target on labels that don't need taps.
+- **Workaround:** avoid placing units on the covered tiles, or tap the visible part of a covered tile.
+- **Also:** the Upgrade button is well below the brief's 48 dp minimum touch target.
 
 ---
 
