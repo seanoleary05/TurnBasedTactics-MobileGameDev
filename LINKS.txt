@@ -1,4 +1,5 @@
 Repository: https://github.com/seanoleary05/TurnBasedTactics-MobileGameDev
-Release tag: v0.2-CA2
-Tag URL: https://github.com/seanoleary05/TurnBasedTactics-MobileGameDev/releases/tag/v0.2-CA2
+Release tag: v0.3-CA3
+Tag URL: https://github.com/seanoleary05/TurnBasedTactics-MobileGameDev/releases/tag/v0.3-CA3
+Final APK: Builds/Final/TurnBasedTactics.apk (v0.7.0, versionCode 7, build ID e8dc2938, SHA-256 8da4d1772862f5c4b36b75346c30f6843df77022dc1afc538ee43271bfda85ae)
 Video: <add YouTube link here if not included in Video/>
