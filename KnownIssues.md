@@ -24,7 +24,7 @@ Owner for every item: Sean O'Leary (solo project).
 | BUG-02 | Build broken: `Wallet.Instance` removed | Critical | Fixed | 11 Nov | `eaf9e9a` |
 | BUG-03 | Info button disappears on the main menu | High | Fixed | CA2 | CA2 main menu |
 | BUG-04 | Game rotates into landscape | High | Fixed – verify | 5 Dec (CA3 review) | `cf2c286` |
-| GAP-01 | One encounter only | Low | Open | Scope | |
+| GAP-01 | Three levels on one board layout | Low | Open (reduced) | Scope | 3 levels added |
 | GAP-02 | No audio | Low | Open | Scope | |
 | GAP-03 | No tutorial or onboarding | Medium | Open | Scope | |
 
@@ -64,9 +64,11 @@ Owner for every item: Sean O'Leary (solo project).
 
 ## Known gaps
 
-### GAP-01: One encounter only
+### GAP-01: Three levels on one board layout
 - **Severity:** Low (content)
-- The slice is a single 6×8 battle; **Retry** reloads the same one. Upgrades carry over between retries.
+- **Was:** a single battle, so a win led nowhere (raised in the player survey: "No progression after a win").
+- **Now:** three levels (`Levels.cs`): Skirmish (3 enemies), Flanked (4 enemies, +1 HP) and Last Stand (5 enemies, +1 HP, +1 ATK). A win unlocks **Next level**, and progress is saved.
+- **Still open:** every level uses the same open 6×8 board, with no terrain or obstacles, and one enemy type.
 
 ### GAP-02: No audio
 - **Severity:** Low (polish). Hits give haptic feedback instead (it can be turned off in Settings).

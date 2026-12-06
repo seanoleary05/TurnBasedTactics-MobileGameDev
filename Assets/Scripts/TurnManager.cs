@@ -10,17 +10,15 @@ using UnityEngine.UI;
 public class TurnManager : MonoBehaviour
 {
     [Header("Setup")]
-    [SerializeField] private Unit unitPrefab;
-    [SerializeField] private Vector2Int[] playerSpawns =
-        { new Vector2Int(1, 0), new Vector2Int(2, 1), new Vector2Int(4, 0) };
-    [SerializeField] private Vector2Int[] enemySpawns =
-        { new Vector2Int(1, 7), new Vector2Int(3, 6), new Vector2Int(4, 7) };
+    [SerializeField] private Unit unitPrefab;   // spawn points and enemy stats come from Levels.cs
 
     [Header("UI")]
     [SerializeField] private Button endTurnButton;
     [SerializeField] private TMP_Text banner;
     [SerializeField] private GameObject resultPanel;   // shown on victory/defeat
     [SerializeField] private TMP_Text resultText;
+    [Tooltip("Label on the result panel's button. Found automatically if left empty.")]
+    [SerializeField] private TMP_Text resultButtonLabel;
 
     [Header("Enemy pacing (seconds, scaled so pause freezes it)")]
     [SerializeField] private float enemyThinkDelay = 0.35f;
@@ -38,6 +36,8 @@ public class TurnManager : MonoBehaviour
     private bool gameOver;
     private Unit selected;     
     private int turn;
+    private LevelDef level;
+    private bool won;
 
     // Reused lists so tapping doesn't create garbage.
     private readonly List<Vector2Int> reach = new List<Vector2Int>();
@@ -60,23 +60,33 @@ public class TurnManager : MonoBehaviour
     void Start()   
     {
         grid = GridManager.Instance;
+        level = Levels.Current;
 
-        foreach (var c in playerSpawns) players.Add(Spawn(Team.Player, c));
-        foreach (var c in enemySpawns)  enemies.Add(Spawn(Team.Enemy, c));
+        foreach (var c in level.Players) players.Add(Spawn(Team.Player, c, 0, 0));
+        foreach (var c in level.Enemies)
+            enemies.Add(Spawn(Team.Enemy, c, level.EnemyHpBonus, level.EnemyAtkBonus));
 
-        if (resultPanel != null) resultPanel.SetActive(false);
+        if (resultPanel != null)
+        {
+            if (resultButtonLabel == null)
+            {
+                Button b = resultPanel.GetComponentInChildren<Button>(true);
+                if (b != null) resultButtonLabel = b.GetComponentInChildren<TMP_Text>(true);
+            }
+            resultPanel.SetActive(false);
+        }
         battleStartTime = Time.time;
 
-        Telemetry.Log("level_start", ("level", "battle_01"),
+        Telemetry.Log("level_start", ("level", level.Id),
             ("players", players.Count), ("enemies", enemies.Count));
 
         StartPlayerTurn();
     }
 
-    Unit Spawn(Team team, Vector2Int c)
+    Unit Spawn(Team team, Vector2Int c, int hpBonus, int atkBonus)
     {
         Unit u = Instantiate(unitPrefab);
-        u.Init(team, c);
+        u.Init(team, c, hpBonus, atkBonus);
         return u;
     }
 
@@ -89,7 +99,7 @@ public class TurnManager : MonoBehaviour
         foreach (var u in enemies) if (u.IsAlive) u.ResetTurn();   // un-grey enemies
         playerTurn = true;
         endTurnButton.interactable = true;
-        banner.text = $"Turn {turn}: your move";
+        banner.text = $"Level {Levels.Index + 1}/{Levels.Count} - Turn {turn}: your move";
     }
 
     void OnTapped(Vector2 screenPos)
@@ -280,8 +290,9 @@ public class TurnManager : MonoBehaviour
         return false;
     }
 
-    void EndBattle(bool won)
+    void EndBattle(bool victory)
     {
+        won = victory;
         gameOver = true;
         playerTurn = false;
         selected = null;
@@ -296,19 +307,32 @@ public class TurnManager : MonoBehaviour
         banner.text = won ? "Victory!" : "Defeat";
         if (resultText != null)
             resultText.text = won
-                ? $"Victory!\nCleared in {turn} turns\n{survivors}/{players.Count} units survived"
-                : $"Defeat\nYour squad fell on turn {turn}";
+                ? (Levels.IsLast
+                    ? $"All {Levels.Count} levels cleared!\nFinal battle won in {turn} turns\n{survivors}/{players.Count} units survived"
+                    : $"{level.Name} cleared!\nWon in {turn} turns\n{survivors}/{players.Count} units survived")
+                : $"Defeat\n{level.Name}: your squad fell on turn {turn}";
+        if (resultButtonLabel != null)
+            resultButtonLabel.text = !won ? "Retry" : Levels.IsLast ? "Play again" : "Next level";
         if (resultPanel != null) resultPanel.SetActive(true);
 
         Telemetry.Log(won ? "level_complete" : "level_fail",
-            ("level", "battle_01"), ("turns", turn),
+            ("level", level.Id), ("turns", turn),
             ("survivors", survivors), ("seconds", seconds.ToString("F1")));
     }
 
-    // Wired to the result panel's Retry button.
+    // Wired to the result panel's button: Retry after a defeat, Next level after a win,
+    // Play again (back to level 1) after the last level. Coins and upgrades carry over.
     public void Restart()
     {
-        Telemetry.Log("level_retry", ("level", "battle_01"));
+        if (won)
+        {
+            Levels.Index = Levels.IsLast ? 0 : Levels.Index + 1;
+            Telemetry.Log("level_next", ("from", level.Id), ("to", Levels.Current.Id));
+        }
+        else
+        {
+            Telemetry.Log("level_retry", ("level", level.Id));
+        }
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

@@ -1,6 +1,6 @@
 # Turn Based Tactics (CA3 Final Prototype)
 
-A micro turn-based tactics game for Android. You command a squad of three units on a 6×8 board against three enemies. Defeating enemies earns coins, which you spend on upgrades that make your squad hit harder in the next battle.
+A micro turn-based tactics game for Android. You command a squad of three units on a 6×8 board through three levels: **Skirmish** (3 enemies), **Flanked** (4 tougher enemies attacking from the sides) and **Last Stand** (5 enemies that hit harder). Defeating enemies earns coins, which you spend on upgrades that make your squad hit harder in the next battle.
 
 - **Release tag:** `v0.3-CA3`
 - **Version:** 0.7.0 (versionCode 7)
@@ -36,7 +36,7 @@ A micro turn-based tactics game for Android. You command a squad of three units 
 | End your turn | Tap **End Turn** (the turn also ends when every unit has acted) |
 | Pause / resume | Android Back button, or leaving the app (Home, a call, the notification shade): it pauses automatically. Tap **Resume** to continue. |
 | Upgrade | Tap **Upgrade (cost)** when you have enough coins. Each level gives +1 attack. |
-| Replay | Tap **Retry** on the Victory/Defeat panel |
+| Next level / replay | After a win, tap **Next level**. After a defeat, tap **Retry** to replay the same level. After level 3, **Play again** returns to level 1. Progress, coins and upgrades are saved. |
 
 **Settings (battle screen):** text size (Small, Medium, Large) and a haptics on/off toggle. Both are saved.
 
@@ -74,7 +74,7 @@ apksigner verify --print-certs Builds/Final/TurnBasedTactics.apk
 | Path | Contents |
 |---|---|
 | `Assets/Scenes/` | `MainMenu` (boot scene) and `SampleScene` (the battle) |
-| `Assets/Scripts/` | Gameplay (`TurnManager`, `GridManager`, `Unit`, `Tile`), input, lifecycle (`LifecycleGuard`, `PauseMenu`), safe area, haptics, text scaling, `BuildStamp` |
+| `Assets/Scripts/` | Gameplay (`TurnManager`, `GridManager`, `Unit`, `Tile`, `Levels` (the three level definitions)), input, lifecycle (`LifecycleGuard`, `PauseMenu`), safe area, haptics, text scaling, `BuildStamp` |
 | `Assets/Scripts/MainMenu/` | Play (async scene load), Info panel, feedback link |
 | `Assets/Scripts/Performance/` | `ThermalOverlay` (frame time and Adaptive Performance thermal readout) |
 | `Assets/Scripts/Economy/` | Wallet, save/load (PlayerPrefs), HUD, stub shop |
